@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NakshaAI vs MicroStation | Cinematic Interactive Slideshow</title>
+<style>
+:root {
+  --bg:#020611; --panel:rgba(7,17,31,.76); --glass:rgba(255,255,255,.08); --line:rgba(255,255,255,.16);
+  --text:#eef6ff; --muted:#9bb4c9; --cyan:#21d4fd; --green:#38ef7d; --blue:#2478ff;
+}
+* { box-sizing:border-box }
+html,body { height:100%; margin:0; overflow:hidden; font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif; color:var(--text); background:var(--bg); }
+body:before { content:""; position:fixed; inset:0; background:radial-gradient(circle at 12% 8%,rgba(33,212,253,.22),transparent 32rem),radial-gradient(circle at 86% 12%,rgba(56,239,125,.16),transparent 28rem),linear-gradient(135deg,#020611,#07111f 52%,#02121c); z-index:-3; }
+body:after { content:""; position:fixed; inset:0; background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px); background-size:44px 44px; mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),transparent 86%); z-index:-2; }
+.orb { position:fixed; border-radius:50%; filter:blur(30px); opacity:.42; z-index:-1; animation:float 12s ease-in-out infinite alternate; }
+.orb.one { width:300px;height:300px;background:var(--cyan);left:-70px;top:8vh }
+.orb.two { width:260px;height:260px;background:var(--green);right:5vw;bottom:10vh;animation-delay:1.5s }
+@keyframes float { from { transform:translate3d(0,0,0) scale(1) } to { transform:translate3d(36px,-28px,0) scale(1.08) } }
+.app { height:100%; display:grid; grid-template-columns: 96px 1fr 330px; gap:18px; padding:18px; }
+.thumbs { display:flex; flex-direction:column; gap:10px; overflow:auto; padding:4px; }
+.thumb { width:74px; min-height:48px; border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; opacity:.54; transition:.25s; position:relative; background:#050914 }
+.thumb img { width:100%;height:100%;object-fit:cover;display:block }
+.thumb.active { opacity:1; border-color:var(--cyan); box-shadow:0 0 24px rgba(33,212,253,.28) }
+.stage { position:relative; min-width:0; display:grid; place-items:center; perspective:1400px; }
+.frame { width:min(100%, calc((100vh - 44px) * 1.777)); aspect-ratio:16/9; position:relative; border-radius:28px; padding:16px; background:linear-gradient(135deg,rgba(33,212,253,.42),rgba(56,239,125,.18) 42%,rgba(255,255,255,.08)); box-shadow:0 34px 100px rgba(0,0,0,.58); transform-style:preserve-3d; animation:cinemaIn .7s ease both; }
+@keyframes cinemaIn { from { transform:rotateX(8deg) translateY(18px); opacity:0 } to { transform:rotateX(0deg) translateY(0); opacity:1 } }
+.slide-image { width:100%; height:100%; object-fit:contain; border-radius:18px; background:#fff; display:block; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); }
+.scanline { position:absolute; left:16px; right:16px; top:16px; height:3px; background:linear-gradient(90deg,transparent,var(--cyan),transparent); opacity:.7; animation:scan 4s ease-in-out infinite; }
+@keyframes scan { 0%,100% { transform:translateY(0) } 50% { transform:translateY(calc(100vh * .46)) } }
+.panel { border:1px solid var(--line); border-radius:26px; background:var(--panel); backdrop-filter:blur(20px); padding:24px; display:flex; flex-direction:column; box-shadow:0 22px 70px rgba(0,0,0,.38); min-width:0; }
+.eyebrow { color:var(--cyan); font-weight:800; font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+h1 { font-size:31px; line-height:1.04; margin:12px 0 16px; letter-spacing:-.04em; }
+p { color:var(--muted); line-height:1.62; font-size:15px; }
+.metric { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0; }
+.chip { padding:11px 12px; border:1px solid var(--line); background:var(--glass); border-radius:16px; color:#dff6ff; font-weight:700; font-size:13px; }
+.note { margin-top:auto; border-top:1px solid var(--line); padding-top:18px; }
+.note strong { display:block; color:var(--green); margin-bottom:8px; }
+.controls { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+button { border:1px solid var(--line); background:rgba(255,255,255,.08); color:var(--text); border-radius:999px; padding:11px 14px; cursor:pointer; font-weight:750; transition:.22s; }
+button:hover { transform:translateY(-2px); border-color:var(--cyan); }
+.progress-wrap { height:6px; background:rgba(255,255,255,.1); border-radius:999px; overflow:hidden; margin-top:18px; }
+.progress { height:100%; width:0; background:linear-gradient(90deg,var(--cyan),var(--green)); transition:.35s; }
+.footerline { color:#7890a5; font-size:12px; margin-top:10px; }
+.hidden-note .note-text { filter:blur(6px); user-select:none; }
+@media(max-width:1050px) { .app { grid-template-columns:1fr; overflow:auto; } .thumbs { flex-direction:row; order:3; } .panel { min-height:320px; } html,body { overflow:auto; } }
+</style>
+</head>
+<body>
+<div class="orb one"></div><div class="orb two"></div>
+<div class="app">
+  <aside class="thumbs" id="thumbs"></aside>
+  <main class="stage">
+    <div class="frame" id="frame"><img id="slideImg" class="slide-image" alt="NakshaAI presentation slide" /><div class="scanline"></div></div>
+  </main>
+  <aside class="panel" id="panel">
+    <div class="eyebrow" id="section"></div>
+    <h1 id="title"></h1>
+    <p id="summary"></p>
+    <div class="metric"><div class="chip">10× Faster</div><div class="chip">AI-Native</div><div class="chip">Day-1 Ready</div><div class="chip">Open Platform</div></div>
+    <div class="note"><strong>Presenter note</strong><p class="note-text" id="note"></p></div>
+    <div class="controls"><button onclick="prevSlide()">← Previous</button><button onclick="nextSlide()">Next →</button><button onclick="toggleNotes()">Notes</button><button onclick="toggleFull()">Fullscreen</button></div>
+    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+    <div class="footerline" id="count"></div>
+  </aside>
+</div>
+<script>
+const slides = [{"section": "Opening", "title": "NakshaAI LiDAR Intelligence Platform", "note": "Position the meeting around one key message: NakshaAI is faster, smarter, and built for the AI era.", "image": "assets/slides/slide-01.png"}, {"section": "Agenda", "title": "What We'll Cover", "note": "Move quickly through the narrative: platform, weaknesses, comparison, AI, performance, pricing, use cases, roadmap, verdict.", "image": "assets/slides/slide-02.png"}, {"section": "Executive Summary", "title": "The Core Case", "note": "Anchor the story around 10x rendering, day-one productivity, full customization, and a free core tier.", "image": "assets/slides/slide-03.png"}, {"section": "Executive Summary", "title": "Performance + AI + Simplicity", "note": "Use this as the short elevator pitch before going deeper.", "image": "assets/slides/slide-04.png"}, {"section": "Platform", "title": "What is NakshaAI?", "note": "Explain NakshaAI as a full-stack LiDAR processing and CAD drafting platform.", "image": "assets/slides/slide-05.png"}, {"section": "Limitations", "title": "Legacy Weaknesses", "note": "Contrast NakshaAI's modern approach against MicroStation's learning curve, licensing, platform, and AI gaps.", "image": "assets/slides/slide-06.png"}, {"section": "Limitations", "title": "Workflow Friction", "note": "Emphasize native LiDAR, built-in collaboration, logical UI, and multi-session workflow.", "image": "assets/slides/slide-07.png"}, {"section": "Comparison", "title": "Side-by-Side Feature View", "note": "Let the audience see the decisive pattern across nine critical dimensions.", "image": "assets/slides/slide-08.png"}, {"section": "AI", "title": "Intelligence by Default", "note": "Make clear that AI is native foundation, not scripting bolted onto legacy CAD.", "image": "assets/slides/slide-09.png"}, {"section": "Performance", "title": "GPU vs CPU", "note": "Show how speed changes daily production: load time, render FPS, classification, sessions, memory stability.", "image": "assets/slides/slide-10.png"}, {"section": "UX", "title": "Customization & User Experience", "note": "Connect UX directly to adoption speed and lower training overhead.", "image": "assets/slides/slide-11.png"}, {"section": "Use Cases", "title": "Who Wins with NakshaAI", "note": "Tailor the conversation to the audience: civil, smart cities, utilities, forestry, BIM, and mapping.", "image": "assets/slides/slide-12.png"}, {"section": "Pricing", "title": "Total Cost of Ownership", "note": "Shift from license price to total productivity, collaboration, training, and platform costs.", "image": "assets/slides/slide-13.png"}, {"section": "Roadmap", "title": "Future Progress", "note": "Show the product is not static: better classification, GIS integration, laser scanning.", "image": "assets/slides/slide-14.png"}, {"section": "Verdict", "title": "The Decision is Clear", "note": "Summarize NakshaAI as faster, smarter, simpler, customizable, open, affordable, collaborative, and future-proof.", "image": "assets/slides/slide-15.png"}, {"section": "Proof Point", "title": "10x Faster Performance", "note": "Keep the message simple: GPU-native, large point clouds, minutes-level processing.", "image": "assets/slides/slide-16.png"}, {"section": "Proof Point", "title": "AI-Native Intelligence", "note": "Reinforce auto classification, feature extraction, and no scripting.", "image": "assets/slides/slide-17.png"}, {"section": "Proof Point", "title": "Zero Learning Curve", "note": "Day-one productivity is a commercial and operational advantage.", "image": "assets/slides/slide-18.png"}, {"section": "Proof Point", "title": "Fully Customizable", "note": "Customization turns the platform into each team's workflow, not the other way around.", "image": "assets/slides/slide-19.png"}, {"section": "Proof Point", "title": "Open & Cross-Platform", "note": "The platform meets modern distributed engineering teams where they work.", "image": "assets/slides/slide-20.png"}, {"section": "Proof Point", "title": "Transparent Pricing", "note": "No hidden costs, clear plans, and a free tier strengthen adoption.", "image": "assets/slides/slide-21.png"}, {"section": "Proof Point", "title": "Real-Time Collaboration", "note": "Collaboration should be native, not an additional product.", "image": "assets/slides/slide-22.png"}, {"section": "Proof Point", "title": "Built for the Future", "note": "NakshaAI is designed for AI, cloud, and scalable workflows.", "image": "assets/slides/slide-23.png"}, {"section": "Close", "title": "Built in India. Built for the World.", "note": "End with the memorable line: Map Smarter. Build Faster. Deliver Better.", "image": "assets/slides/slide-24.png"}];
+let current = 0;
+const img = document.getElementById('slideImg');
+const thumbs = document.getElementById('thumbs');
+const panel = document.getElementById('panel');
+slides.forEach((s,i)=>{
+  const t=document.createElement('div'); t.className='thumb'; t.onclick=()=>show(i);
+  t.innerHTML=`<img src="${s.image}" alt="Slide ${i+1}" />`;
+  thumbs.appendChild(t);
+});
+function show(i){
+  current=(i+slides.length)%slides.length;
+  const s=slides[current];
+  img.src=s.image;
+  document.getElementById('section').textContent=s.section;
+  document.getElementById('title').textContent=s.title;
+  document.getElementById('summary').textContent=`Scene ${String(current+1).padStart(2,'0')} of 24. Use this slide to present the original deck content with a cinematic interactive layer.`;
+  document.getElementById('note').textContent=s.note;
+  document.getElementById('progress').style.width=((current+1)/slides.length*100)+'%';
+  document.getElementById('count').textContent=`${current+1} / ${slides.length} · Keyboard: ← → · Space · F`;
+  [...document.querySelectorAll('.thumb')].forEach((el,idx)=>el.classList.toggle('active',idx===current));
+  document.getElementById('frame').style.animation='none';
+  requestAnimationFrame(()=>{document.getElementById('frame').style.animation='cinemaIn .45s ease both';});
+}
+function nextSlide(){ show(current+1); }
+function prevSlide(){ show(current-1); }
+function toggleNotes(){ panel.classList.toggle('hidden-note'); }
+function toggleFull(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)) nextSlide();
+  if(['ArrowLeft','PageUp'].includes(e.key)) prevSlide();
+  if(e.key.toLowerCase()==='f') toggleFull();
+  if(e.key.toLowerCase()==='n') toggleNotes();
+});
+show(0);
+</script>
+</body>
+</html>
